@@ -1,5 +1,7 @@
 # InfraTales | AWS CDK Multi-Region Disaster Recovery: Trading Platform Setup with DynamoDB Global Tables and Route53 Failover
 
+> **Status: diagram-only reference.** This repo contains diagrams and docs only — there is no deployable CDK code here, so the generic getting-started/deployment commands below do not apply to this repo as-is. For the maintained DR implementation, see [cross-region-disaster-recovery-aurora](https://github.com/InfraTales/cross-region-disaster-recovery-aurora). More from the author: [rahulladumor.com](https://rahulladumor.com).
+
 **AWS CDK TYPESCRIPT reference architecture — platform pillar | advanced level**
 
 > Your trading platform's DR plan looks great in a runbook but has never been tested under real failover conditions — and the first time it gets tested is at 2am when us-east-1 is having a bad day. This project tackles the operational reality of running a multi-region active-passive setup where DynamoDB global tables, S3 cross-region replication, Lambda deployments, and Route53 weighted routing all need to be in sync before you can safely cut over. The secondary problem is equally common: spinning up a secure, HA single-region stack (VPC, RDS, API Gateway, CloudFront, Secrets Manager) without cutting corners on IAM least-privilege or logging.
@@ -53,7 +55,7 @@ graph LR
 - DynamoDB global tables on-demand billing removes capacity planning overhead but can spike costs 3-5x during a DR drill that generates write amplification across both regions — budget for this before your first game day [inferred]
 - Node.js 14.x Lambda runtime reached end-of-life in November 2023; using it satisfies the prompt constraint but means you are deploying into a deprecated runtime that AWS will block for new deployments on a rolling schedule — this is a day-one tech debt item [editorial]
 - db.m4.large RDS is a previous-generation instance type; m5.large is the current equivalent and costs approximately 10-15% less on-demand while delivering up to 25% higher network throughput per AWS instance documentation, but the prompt locks you to m4.large — document this explicitly so the next engineer does not assume it was a deliberate choice [editorial]
-- Route53 weighted routing with health checks gives you manual-dial failover control, but automated failover via Route53 health checks has a minimum 30-second evaluation period — for a trading platform with sub-second SLAs, this TTL gap needs a circuit-breaker at the application layer too [inferred]
+- Route53 weighted routing with health checks gives you manual-dial failover control, but automated failover via Route53 health checks has a minimum 30-second evaluation period — for a trading platform with sub-second latency requirements, this TTL gap needs a circuit-breaker at the application layer too [inferred]
 - SSM Parameter Store SecureString replication across regions is not native — the deployment script has to handle cross-region parameter sync explicitly, which means your DR region's config can drift if the sync step is skipped or fails silently [from-code]
 
 > For the full reasoning behind each decision — cost models, alternatives considered, and what breaks at scale — see the **[Full Guide on InfraTales](https://infratales.com/p/4e953a15-3f0f-4fd7-9e39-ca762d6de5c7/)**.
